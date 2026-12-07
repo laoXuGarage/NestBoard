@@ -4,6 +4,7 @@
 
 ## 未发布
 
+- 「修改项目」弹窗底部左侧新增红色胶囊「删除」按钮（仅编辑已有条目时出现），带二次确认，删除后弹窗关闭并刷新列表
 - 目录重构成 `server/`（Go 后端 + dist + seed）、`web/`（Vue 源码 + 浏览器扩展）、`deploy/`、`screenshots/` 四块，根目录从 43 项降到 15 项
 - 前端构建产物改为输出到 `server/dist`，Dockerfile 跟着改路径
 - 删除从未被引用的 `config/`（vite proxy 死代码）

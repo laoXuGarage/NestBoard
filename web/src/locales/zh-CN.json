@@ -468,6 +468,7 @@
     "required": "必填项"
   },
   "iconItem": {
+    "deleteWarnText": "确定删除「{name}」？删除后不可恢复。",
     "add": "添加项目",
     "addLink": "添加链接",
     "autoSaveLocalLib": "选中后自动保存至本地图标库",

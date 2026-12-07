@@ -468,6 +468,7 @@
     "required": "Required field"
   },
   "iconItem": {
+    "deleteWarnText": "Delete \"{name}\"? This cannot be undone.",
     "add": "Add item",
     "addLink": "Add link",
     "autoSaveLocalLib": "Automatically saved to local library on selection",

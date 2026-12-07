@@ -463,6 +463,7 @@
     "required": "必填項目"
   },
   "iconItem": {
+    "deleteWarnText": "確定刪除「{name}」？刪除後無法復原。",
     "add": "新增項目",
     "addLink": "新增連結",
     "autoSaveLocalLib": "選取後自動儲存至本機圖示庫",

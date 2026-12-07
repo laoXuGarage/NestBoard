@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import type { FormInst, FormRules, InputInst } from 'naive-ui'
-import { NButton, NForm, NFormItem, NInput, NInputGroup, NSelect, useMessage } from 'naive-ui'
+import { NButton, NForm, NFormItem, NInput, NInputGroup, NSelect, useDialog, useMessage } from 'naive-ui'
 import IconEditor from './IconEditor.vue'
 import { RoundCardModal, SvgIcon } from '@/components/common'
-import { edit, getSiteFavicon } from '@/api/panel/itemIcon'
+import { deletes, edit, getSiteFavicon } from '@/api/panel/itemIcon'
 import { getList as getGroupList } from '@/api/panel/itemIconGroup'
 import { capitalizeFirst, extractDomainParts, isSafeNavigationUrl, normalizeNavigationUrl } from '@/utils/cmn'
 import { isApiErrorNotified } from '@/utils/request/apiMessage'
@@ -23,6 +23,7 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
   (e: 'done', item: Panel.Info): void
+  (e: 'deleted', id: number): void
 }>()
 
 const MAX_EXTRA_LINKS = 1
@@ -42,6 +43,8 @@ function nextExtraLinkUid(): number {
 }
 
 const ms = useMessage()
+const dialog = useDialog()
+const deleteLoading = ref(false)
 const submitLoading = ref(false)
 const getTitleLoading = ref(false)
 const activeTab = ref<EditModalTab>('link')
@@ -443,6 +446,35 @@ function handleValidateButtonClick(e: MouseEvent) {
   })
 }
 
+function handleDelete() {
+  const id = props.itemInfo?.id
+  if (!id)
+    return
+  dialog.warning({
+    title: t('common.warning'),
+    content: t('iconItem.deleteWarnText', { name: props.itemInfo?.title || '' }),
+    positiveText: t('common.confirm'),
+    negativeText: t('common.cancel'),
+    transformOrigin: 'center',
+    onPositiveClick: async () => {
+      deleteLoading.value = true
+      try {
+        const { code, msg } = await deletes<null>([id])
+        if (code !== 0) {
+          ms.error(`${t('common.deleteFail')}: ${msg || ''}`)
+          return
+        }
+        ms.success(t('common.deleteSuccess'))
+        emit('deleted', id)
+        show.value = false
+      }
+      finally {
+        deleteLoading.value = false
+      }
+    },
+  })
+}
+
 async function getTitleByUrl(url: string, silent = false) {
   const target = normalizeNavigationUrl(url)
   if (!target)
@@ -754,13 +786,25 @@ watch(() => props.visible, (newValue) => {
     </div>
 
     <template #footer>
-      <div class="flex items-center justify-end gap-2">
-        <NButton size="small" @mousedown.prevent @click="show = false">
-          {{ $t('common.cancel') }}
+      <div class="edit-footer">
+        <NButton
+          v-if="props.itemInfo?.id"
+          size="small"
+          class="edit-footer__delete"
+          :loading="deleteLoading"
+          @mousedown.prevent
+          @click="handleDelete"
+        >
+          {{ $t('common.delete') }}
         </NButton>
-        <NButton size="small" type="primary" :loading="submitLoading" @click="handleValidateButtonClick">
-          {{ $t('common.save') }}
-        </NButton>
+        <div class="edit-footer__actions">
+          <NButton size="small" @mousedown.prevent @click="show = false">
+            {{ $t('common.cancel') }}
+          </NButton>
+          <NButton size="small" type="primary" :loading="submitLoading" @click="handleValidateButtonClick">
+            {{ $t('common.save') }}
+          </NButton>
+        </div>
       </div>
     </template>
   </RoundCardModal>
@@ -1134,5 +1178,38 @@ watch(() => props.visible, (newValue) => {
     flex: 1 1 calc(100% - 28px);
     width: auto;
   }
+}
+
+.edit-footer {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.edit-footer__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.edit-footer__delete {
+  --n-border: 1px solid #d03050 !important;
+  --n-border-hover: 1px solid #d03050 !important;
+  --n-border-pressed: 1px solid #d03050 !important;
+  --n-border-focus: 1px solid #d03050 !important;
+  --n-color: transparent !important;
+  --n-color-hover: rgba(208, 48, 80, 0.08) !important;
+  --n-color-pressed: rgba(208, 48, 80, 0.16) !important;
+  --n-color-focus: transparent !important;
+  --n-text-color: #d03050 !important;
+  --n-text-color-hover: #d03050 !important;
+  --n-text-color-pressed: #d03050 !important;
+  --n-text-color-focus: #d03050 !important;
+  padding: 0 16px !important;
+  border-radius: 999px !important;
 }
 </style>

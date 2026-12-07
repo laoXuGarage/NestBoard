@@ -307,6 +307,12 @@ function onEdited() {
   loadGroups()
 }
 
+function onDeleted() {
+  editShow.value = false
+  editData.value = null
+  loadGroups()
+}
+
 const rootRef = ref<HTMLElement | null>(null)
 const groupsWrap = ref<HTMLElement | null>(null)
 const keyword = ref('')
@@ -1318,6 +1324,7 @@ onUnmounted(() => {
       :item-group-id="editGroupId"
       group-type="website"
       @done="onEdited"
+      @deleted="onDeleted"
     />
   </div>
 </template>
