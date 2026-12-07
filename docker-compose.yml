@@ -1,6 +1,8 @@
 services:
   nestboard:
-    image: ghcr.io/laoxugarage/nestboard:latest
+    # 本地构建；镜像做好之后也可以只留 image，换成你自己的 tag
+    build: .
+    image: nestboard:latest
     container_name: nestboard
     restart: unless-stopped
     volumes:

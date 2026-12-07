@@ -59,15 +59,18 @@ docker compose up -d
 
 ## 从源码构建
 
-后端需要 Go 1.22 以上，前端需要 Node 18 以上。
+后端需要 Go 1.22 以上，前端需要 Node 18 以上。前端产物要先进 `server/dist`，后端才能对外提供页面。
 
 ```bash
+cd web
 npm install
-npx vite build          # 前端产物输出到 dist/
+npm run build           # 类型检查 + 打包，产物输出到 server/dist
+
+cd ../server
 go build -o nestboard ./main.go
 ```
 
-Dockerfile 里已经包含前端产物拷贝，`docker build .` 一步到位。
+`server/dist` 已经随仓库提交，只想要后端的话可以直接 `go build` 后跑起来，不用装 Node。改了前端再按上面两步重跑，然后 `docker build -t nestboard:latest .` 一步打成镜像。
 
 ## 目录结构
 
