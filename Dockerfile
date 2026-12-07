@@ -17,7 +17,7 @@ COPY ./server/models ./models
 COPY ./server/router ./router
 COPY ./server/structs ./structs
 
-RUN go env -w GO111MODULE=on \
+RUN go env -w GO111MODULE=on GOPROXY=https://goproxy.cn,direct \
     && CGO_ENABLED=0 go build -trimpath -o nestboard \
        -ldflags="-s -w -X sun-panel/global.RUNCODE=release -X sun-panel/global.ISDOCKER=docker" \
        ./main.go
