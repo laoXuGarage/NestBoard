@@ -8,6 +8,7 @@
 - 去掉重复的 `pnpm-lock.yaml`（统一用 npm）、`sun-panel.code-workspace`、`.commitlintrc.json`
 - 环境变量前缀 `ANGE_*` 统一改为 `NESTBOARD_*`
 - 顶栏版本胶囊改为 v1.00，与关于页一致
+- 搜索框记住上一次用的引擎：回车走上次用的那个，默认必应，存在 localStorage 不同步后台
 
 ## v1.00
 

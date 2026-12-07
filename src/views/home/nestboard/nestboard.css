@@ -452,3 +452,8 @@ box-shadow:0 6px 22px rgba(0,0,0,.32);flex-wrap:wrap}.nb-root #upd-bar button{bo
 
 /* 品牌图标：换成 NestBoard 标记，去掉原 emoji 底块 */
 .nb-root #brand .logo.logo-img{background:none;box-shadow:none;padding:0;object-fit:contain;display:block}
+
+/* 搜索按钮：标出「回车会走哪个引擎」，点一下即切换并记住（只存本地 localStorage） */
+.nb-root .search .sbtn.on{background:rgba(20,184,166,.30);border-color:rgba(94,234,212,.75);box-shadow:0 0 0 1px rgba(94,234,212,.35) inset,0 4px 14px rgba(20,184,166,.25)}
+.nb-root .search .sbtn.on:hover{background:rgba(20,184,166,.40)}
+.nb-root.is-light .search .sbtn.on{background:rgba(15,118,110,.18);border-color:rgba(15,118,110,.55);box-shadow:0 0 0 1px rgba(15,118,110,.25) inset}
