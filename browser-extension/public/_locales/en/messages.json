@@ -1,0 +1,18 @@
+{
+  "extName": {
+    "message": "NestBoard",
+    "description": "Extension display name"
+  },
+  "extDescription": {
+    "message": "Quickly save active pages to your self-hosted NestBoard navigation or bookmarks, and sync browser bookmark folders.",
+    "description": "Extension short description (max 132 chars for Chrome Web Store)"
+  },
+  "actionTitle": {
+    "message": "NestBoard",
+    "description": "Toolbar button tooltip"
+  },
+  "commandOpenPopup": {
+    "message": "Open NestBoard quick save popup",
+    "description": "Keyboard shortcut description"
+  }
+}

@@ -1,0 +1,20 @@
+[Unit]
+Description=NestBoard - Modern Website Navigation & Bookmarks Panel
+Documentation=https://github.com/laoXuGarage/NestBoard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment="ANGE_DATA_DIR=/opt/nestboard"
+Environment="ANGE_LOG_FILE=false"
+EnvironmentFile=-/etc/default/nestboard
+ExecStart=/usr/local/bin/nestboard
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+LimitNOFILE=65535
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

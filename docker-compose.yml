@@ -1,0 +1,9 @@
+services:
+  nestboard:
+    image: ghcr.io/laoxugarage/nestboard:v2.25
+    container_name: nestboard
+    volumes:
+      - ./data:/data
+    ports:
+      - "3005:3005"
+    restart: unless-stopped
