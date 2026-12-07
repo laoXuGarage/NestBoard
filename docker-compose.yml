@@ -1,9 +1,13 @@
 services:
   nestboard:
-    image: ghcr.io/laoxugarage/nestboard:v2.25
+    image: ghcr.io/laoxugarage/nestboard:latest
     container_name: nestboard
+    restart: unless-stopped
     volumes:
+      # 配置、SQLite 数据库、上传的图标与壁纸、运行日志都在这个目录里，备份它即可
       - ./data:/data
     ports:
+      # 冒号左边是宿主机端口，可以按需改成 11084 之类的
       - "3005:3005"
-    restart: unless-stopped
+    environment:
+      - TZ=Asia/Shanghai

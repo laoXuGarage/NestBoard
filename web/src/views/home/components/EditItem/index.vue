@@ -2,12 +2,11 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import type { FormInst, FormRules, InputInst } from 'naive-ui'
 import { NButton, NForm, NFormItem, NInput, NInputGroup, NSelect, useMessage } from 'naive-ui'
-import { VueDraggable } from 'vue-draggable-plus'
 import IconEditor from './IconEditor.vue'
 import { RoundCardModal, SvgIcon } from '@/components/common'
 import { edit, getSiteFavicon } from '@/api/panel/itemIcon'
 import { getList as getGroupList } from '@/api/panel/itemIconGroup'
-import { capitalizeFirst, extractDomainParts, extractPrimaryDomainLabel, isSafeNavigationUrl, normalizeNavigationUrl } from '@/utils/cmn'
+import { capitalizeFirst, extractDomainParts, isSafeNavigationUrl, normalizeNavigationUrl } from '@/utils/cmn'
 import { isApiErrorNotified } from '@/utils/request/apiMessage'
 import { t } from '@/locales'
 
@@ -96,30 +95,10 @@ const urlServerError = ref('')
 const extraLinkErrors = reactive<Record<number, string>>({})
 const extraLinkUrlRefs = new Map<number, InputInst>()
 
-function setExtraLinkUrlRef(uid: number | undefined, el: unknown) {
-  if (typeof uid !== 'number')
-    return
-  if (el)
-    extraLinkUrlRefs.set(uid, el as InputInst)
-  else
-    extraLinkUrlRefs.delete(uid)
-}
-
 function clearExtraLinkErrors() {
   Object.keys(extraLinkErrors).forEach((k) => {
     delete extraLinkErrors[Number(k)]
   })
-}
-
-function getExtraLinkError(link: ExtraLinkDraft): string {
-  if (typeof link._uid !== 'number')
-    return ''
-  return extraLinkErrors[link._uid] || ''
-}
-
-function clearExtraLinkError(link: ExtraLinkDraft) {
-  if (typeof link._uid === 'number' && extraLinkErrors[link._uid])
-    delete extraLinkErrors[link._uid]
 }
 
 function focusInputWithScroll(inputInst: InputInst | null | undefined) {
@@ -196,7 +175,7 @@ const lanUrlValue = computed<string>({
       return
     }
     if (!list.length) {
-      model.value.extraLinks = [{ _uid: nextExtraLinkUid(), title: t('iconItem.lanLinkDefaultTitle'), url: val }]
+      model.value.extraLinks = [{ _uid: nextExtraLinkUid(), title: t('iconItem.lanLinkDefaultTitle'), url: val } as ExtraLinkDraft]
       return
     }
     list[0].url = val
@@ -247,16 +226,7 @@ const formattedRootUrl = computed(() => {
     return ''
   }
 })
-const formattedMainLinkName = computed(() => extractPrimaryDomainLabel(model.value.url))
 const hasNoteContent = computed(() => (model.value.note || '').trim().length > 0)
-const draggableExtraLinks = computed<ExtraLinkDraft[]>({
-  get: () => (Array.isArray(model.value.extraLinks) ? (model.value.extraLinks as ExtraLinkDraft[]) : []),
-  set: (list) => {
-    model.value.extraLinks = list
-  },
-})
-const canSortExtraLinks = computed(() => draggableExtraLinks.value.length > 1)
-
 const modalTabs = computed(() => {
   const list: Array<{ key: EditModalTab; label: string; icon: string; dot?: boolean }> = [
     { key: 'link', label: t('iconItem.tabLink'), icon: 'lucide:link-2' },
@@ -302,25 +272,6 @@ function formatUrlToRoot() {
   urlServerError.value = ''
 }
 
-function formatMainLinkLabel() {
-  const label = formattedMainLinkName.value
-  if (!label)
-    return
-  model.value.urlTitle = label.slice(0, 30)
-}
-
-function getFormattedLinkName(rawUrl?: string): string {
-  return extractPrimaryDomainLabel(rawUrl)
-}
-
-function formatExtraLinkLabel(link: ExtraLinkDraft) {
-  const label = extractPrimaryDomainLabel(link.url)
-  if (!label)
-    return
-  link.title = label.slice(0, 30)
-  clearExtraLinkError(link)
-}
-
 function fillTitleWithDomainPrefix() {
   const prefix = capitalizedDomainPrefix.value
   if (!prefix)
@@ -339,64 +290,6 @@ function fillTitleWithDomainName() {
   if (normalized && normalized !== model.value.url)
     model.value.url = normalized
   model.value.title = domain.slice(0, titleMaxLength.value)
-}
-
-function handleAddExtraLink() {
-  if (!Array.isArray(model.value.extraLinks))
-    model.value.extraLinks = []
-  if (model.value.extraLinks.length >= MAX_EXTRA_LINKS) {
-    ms.warning(t('iconItem.maxExtraLinksWarn', { max: MAX_EXTRA_LINKS }))
-    return
-  }
-  const list = model.value.extraLinks as ExtraLinkDraft[]
-  list.push({ _uid: nextExtraLinkUid(), title: '', url: '' })
-}
-
-function handleRemoveExtraLink(index: number) {
-  if (!Array.isArray(model.value.extraLinks))
-    return
-  const removed = (model.value.extraLinks as ExtraLinkDraft[])[index]
-  if (removed && typeof removed._uid === 'number') {
-    delete extraLinkErrors[removed._uid]
-    extraLinkUrlRefs.delete(removed._uid)
-  }
-  model.value.extraLinks.splice(index, 1)
-}
-
-function handleMoveExtraLink(index: number, delta: -1 | 1, e?: KeyboardEvent) {
-  const list = draggableExtraLinks.value
-  const targetIndex = index + delta
-  if (targetIndex < 0 || targetIndex >= list.length)
-    return
-  const nextList = [...list]
-  const [moved] = nextList.splice(index, 1)
-  nextList.splice(targetIndex, 0, moved)
-  draggableExtraLinks.value = nextList
-  const listEl = (e?.currentTarget as HTMLElement | null)?.closest('.sp-extra-links-list')
-  nextTick(() => {
-    const handles = listEl?.querySelectorAll<HTMLElement>('.sp-extra-link-drag')
-    handles?.[targetIndex]?.focus()
-  })
-}
-
-function handleExtraLinkUrlBlur(index: number) {
-  const link = (model.value.extraLinks as ExtraLinkDraft[] | undefined)?.[index]
-  if (!link)
-    return
-  const trimmed = (link.url || '').trim()
-  if (!trimmed) {
-    if ((link.title || '').trim() && typeof link._uid === 'number')
-      extraLinkErrors[link._uid] = t('iconItem.extraLinkUrlRequired', { index: index + 1 })
-    return
-  }
-  const normalized = normalizeNavigationUrl(trimmed)
-  link.url = normalized
-  if (typeof link._uid === 'number') {
-    if (!isSafeNavigationUrl(normalized))
-      extraLinkErrors[link._uid] = t('iconItem.extraLinkUrlInvalid', { index: index + 1 })
-    else
-      delete extraLinkErrors[link._uid]
-  }
 }
 
 function handleClearNote() {

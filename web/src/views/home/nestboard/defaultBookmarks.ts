@@ -867,24 +867,7 @@ export const DEFAULT_BOOKMARKS: DefaultGroup[] = [
     "sort": 3,
     "isPrivate": false,
     "items": [
-      {
-        "id": 615,
-        "title": "常用服务",
-        "url": "https://blog.nestboard.local/market",
-        "lanUrl": "",
-        "icon": {
-          "itemType": 2,
-          "src": "/uploads/site-icon/u1/site--blog.nestboard.local--683f8ed6e85d30a8.svg",
-          "text": "",
-          "backgroundColor": "#2a2a2a6b"
-        },
-        "extraLinks": [],
-        "description": "",
-        "openMethod": 2,
-        "pinned": false,
-        "sort": 1,
-        "itemIconGroupId": 28
-      },
+
       {
         "id": 619,
         "title": "Topip",

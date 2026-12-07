@@ -27,6 +27,12 @@ interface Group extends Panel.ItemIconGroup {
 type NetMode = 'auto' | 'lan' | 'wan'
 type Addr = { url: string, lan: boolean }
 
+interface ViewGroup {
+  id?: number
+  title: string
+  items: ViewItem[]
+}
+
 interface ViewItem {
   raw: Panel.ItemInfo
   id: number | string
@@ -410,30 +416,6 @@ const useLan = computed(() => {
   return entryLan.value
 })
 
-const lanProbeLabel = computed(() => {
-  if (!lanProbes.value.length)
-    return '未设置'
-  if (lanReach.value === 'checking')
-    return '检测中'
-  if (lanReach.value === 'ok')
-    return '可达 · 内网'
-  if (lanReach.value === 'fail')
-    return '全部不可达'
-  return '未检测'
-})
-
-const modeLabel = computed(() => {
-  if (netMode.value === 'lan')
-    return '手动 · 内网'
-  if (netMode.value === 'wan')
-    return '手动 · 外网'
-  if (lanReach.value === 'ok')
-    return '自动 · 内网'
-  if (lanReach.value === 'fail')
-    return '自动 · 外网'
-  return entryLan.value ? '自动 · 局域网' : '自动 · 外网'
-})
-
 /* ---------- 国内直连探测：照搬 NestBoard 原版 probeDirect（/api/ip，带本地缓存兜底） ---------- */
 interface DirectState {
   status: 'idle' | 'pending' | 'ok' | 'fail'
@@ -731,12 +713,10 @@ function toViewItem(it: Panel.ItemInfo): ViewItem {
 
 const groups = ref<Group[]>([])
 
-const viewGroups = computed(() => {
+const viewGroups = computed<ViewGroup[]>(() => {
   const kw = keyword.value.trim().toLowerCase()
-  // 依赖 useLan，网络环境/模式变化后首页链接即时跟随
-  const _lan = useLan.value
   return groups.value
-    .map((g) => {
+    .map((g): ViewGroup => {
       const items = (g.items || []).map(toViewItem)
       if (!kw)
         return { id: g.id, title: g.title || '分组', items }
@@ -783,10 +763,6 @@ async function loadGroups() {
     await nextTick()
     fitGrid()
   }
-}
-
-async function refreshAll() {
-  await Promise.all([loadGroups(), probeExit(), probeLan()])
 }
 
 /* ---------- 入口环境识别 ---------- */
@@ -853,7 +829,7 @@ function repackGrid() {
     return
   const cols = Number.parseInt(sec.style.getPropertyValue('--gcols')) || 12
   sec.querySelectorAll('.grid').forEach((grid) => {
-    const items = [...(grid as HTMLElement).children] as HTMLElement[]
+    const items = Array.from((grid as HTMLElement).children) as HTMLElement[]
     items.forEach((el) => {
       el.style.gridRow = ''
       el.style.gridColumn = ''
@@ -871,16 +847,16 @@ const dragging = ref<DragInfo | null>(null)
 const dropHint = ref<{ groupId?: number, index: number } | null>(null)
 let dragEndedAt = 0
 
-function isDropBefore(g: Group, idx: number) {
+function isDropBefore(g: ViewGroup, idx: number) {
   return Boolean(dropHint.value) && dropHint.value!.groupId === g.id && dropHint.value!.index === idx
 }
 
-function isDropAfterLast(g: Group, idx: number) {
+function isDropAfterLast(g: ViewGroup, idx: number) {
   const n = (g.items || []).length
   return Boolean(dropHint.value) && dropHint.value!.groupId === g.id && dropHint.value!.index === n && idx === n - 1
 }
 
-function onItemDragStart(e: DragEvent, g: Group, it: ViewItem) {
+function onItemDragStart(e: DragEvent, g: ViewGroup, it: ViewItem) {
   if (!editing.value)
     return
   dragging.value = { groupId: g.id, itemId: it.id }
@@ -891,7 +867,7 @@ function onItemDragStart(e: DragEvent, g: Group, it: ViewItem) {
   }
 }
 
-function onItemDragOver(e: DragEvent, g: Group, idx: number) {
+function onItemDragOver(e: DragEvent, g: ViewGroup, idx: number) {
   if (!dragging.value)
     return
   e.preventDefault()
@@ -905,7 +881,7 @@ function onItemDragOver(e: DragEvent, g: Group, idx: number) {
   dropHint.value = { groupId: g.id, index: e.clientX < r.left + r.width / 2 ? idx : idx + 1 }
 }
 
-function onGroupDragOver(e: DragEvent, g: Group) {
+function onGroupDragOver(e: DragEvent, g: ViewGroup) {
   if (!dragging.value)
     return
   e.preventDefault()

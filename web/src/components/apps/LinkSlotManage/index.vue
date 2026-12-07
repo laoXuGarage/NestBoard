@@ -6,7 +6,6 @@ import { SvgIcon } from '@/components/common'
 import { usePanelState } from '@/store'
 import { isImeComposing } from '@/utils/cmn'
 import {
-  LINK_SLOT_NAME_MAX_LENGTH,
   computeLinkSlotStats,
   getDefaultLinkSlotLabel,
   sanitizeLinkSlotNames,
@@ -164,8 +163,6 @@ function syncDraftsFromStore() {
 
 const normalizedDraftNames = computed(() => sanitizeLinkSlotNames(draftNames.value))
 
-const hasAnyCustomName = computed(() => Object.keys(normalizedDraftNames.value).length > 0)
-
 const slotRows = computed<SlotRowView[]>(() => {
   const rows: SlotRowView[] = []
   const names = normalizedDraftNames.value
@@ -186,56 +183,6 @@ const slotRows = computed<SlotRowView[]>(() => {
   }
   return rows
 })
-
-function commitNamesToStore() {
-  panelState.panelConfig.linkSlotNames = sanitizeLinkSlotNames(draftNames.value)
-}
-
-function handleSlotInput(slotKey: string, val: string) {
-  draftNames.value = {
-    ...draftNames.value,
-    [slotKey]: val,
-  }
-  commitNamesToStore()
-}
-
-function handleSlotBlur(slotKey: string) {
-  const raw = draftNames.value[slotKey] ?? ''
-  const trimmed = raw.trim().slice(0, LINK_SLOT_NAME_MAX_LENGTH)
-  if (trimmed !== raw) {
-    const next = { ...draftNames.value }
-    if (trimmed)
-      next[slotKey] = trimmed
-    else
-      delete next[slotKey]
-    draftNames.value = next
-    commitNamesToStore()
-  }
-}
-
-function handleSlotEnter(slotKey: string, e: KeyboardEvent) {
-  if (isImeComposing(e))
-    return
-  handleSlotBlur(slotKey)
-  handleSaveNow()
-}
-
-function handleResetSlot(slot: number) {
-  const key = String(slot)
-  if (!draftNames.value[key])
-    return
-  const next = { ...draftNames.value }
-  delete next[key]
-  draftNames.value = next
-  commitNamesToStore()
-}
-
-function handleResetAll() {
-  if (!hasAnyCustomName.value)
-    return
-  draftNames.value = {}
-  commitNamesToStore()
-}
 
 async function handleSaveNow() {
   if (saving.value)

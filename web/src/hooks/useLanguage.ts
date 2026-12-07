@@ -1,11 +1,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { dateEnUS, dateZhCN, dateZhTW, enUS, zhCN, zhTW } from 'naive-ui'
-import { useAppStore } from '@/store'
 import type { EffectiveLanguage } from '@/store/modules/app/helper'
 import { setLocale } from '@/locales'
 
 export function useLanguage() {
-  const appStore = useAppStore()
   const systemLangTick = ref(0)
 
   function handleLanguageChange() {
