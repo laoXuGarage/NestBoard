@@ -194,7 +194,7 @@ function initBridge(): void {
     if (!data || typeof data !== 'object' || data.channel !== BRIDGE_CHANNEL)
       return
 
-    if (data.type === 'ANGE_PANEL_STATUS_PING') {
+    if (data.type === 'NESTBOARD_PANEL_STATUS_PING') {
       const requestId = typeof data.requestId === 'string' ? data.requestId : ''
       safeSendRuntimeMessage<{ ok?: boolean; session?: { origin?: string; username?: string } | null }>(
         { type: 'GET_STATE' },
@@ -204,7 +204,7 @@ function initBridge(): void {
           const session = resp?.session || null
           const connectedOrigin = session?.origin || ''
           postToPage({
-            type: 'ANGE_EXT_STATUS_PONG',
+            type: 'NESTBOARD_EXT_STATUS_PONG',
             requestId,
             installed: true,
             version: getExtensionVersion(),
@@ -218,7 +218,7 @@ function initBridge(): void {
       return
     }
 
-    if (data.type === 'ANGE_PANEL_CONNECT_REQUEST') {
+    if (data.type === 'NESTBOARD_PANEL_CONNECT_REQUEST') {
       const requestId = typeof data.requestId === 'string' ? data.requestId : ''
       const auth = readLegacyLocalAuth()
       const token = (typeof data.token === 'string' && data.token.trim()) ? data.token.trim() : (auth?.token || '')
@@ -228,7 +228,7 @@ function initBridge(): void {
 
       if (!token) {
         postToPage({
-          type: 'ANGE_EXT_CONNECT_RESULT',
+          type: 'NESTBOARD_EXT_CONNECT_RESULT',
           requestId,
           ok: false,
           version: getExtensionVersion(),
@@ -257,7 +257,7 @@ function initBridge(): void {
         (resp, runtimeError) => {
           if (runtimeError) {
             postToPage({
-              type: 'ANGE_EXT_CONNECT_RESULT',
+              type: 'NESTBOARD_EXT_CONNECT_RESULT',
               requestId,
               ok: false,
               version: getExtensionVersion(),
@@ -267,7 +267,7 @@ function initBridge(): void {
           }
           const ok = Boolean(resp?.connected)
           postToPage({
-            type: 'ANGE_EXT_CONNECT_RESULT',
+            type: 'NESTBOARD_EXT_CONNECT_RESULT',
             requestId,
             ok,
             version: getExtensionVersion(),
@@ -282,7 +282,7 @@ function initBridge(): void {
       return
     }
 
-    if (data.type === 'ANGE_PANEL_SESSION' && typeof data.token === 'string' && data.token.trim()) {
+    if (data.type === 'NESTBOARD_PANEL_SESSION' && typeof data.token === 'string' && data.token.trim()) {
       const appSetting = readLocalAppSetting()
       const radiusSetting = readLocalPanelRadius()
       safeSendRuntimeMessage<{ connected?: boolean; isNewConnection?: boolean; switched?: boolean }>(
@@ -301,7 +301,7 @@ function initBridge(): void {
             return
           if (resp?.connected) {
             postToPage({
-              type: 'ANGE_EXT_CONNECTED',
+              type: 'NESTBOARD_EXT_CONNECTED',
               isNewConnection: Boolean(resp.isNewConnection),
               switched: Boolean(resp.switched),
             })
@@ -311,7 +311,7 @@ function initBridge(): void {
       return
     }
 
-    if (data.type === 'ANGE_PANEL_SETTINGS') {
+    if (data.type === 'NESTBOARD_PANEL_SETTINGS') {
       safeSendRuntimeMessage({
         type: 'PANEL_SETTINGS_SYNC',
         origin: window.location.origin,
@@ -323,7 +323,7 @@ function initBridge(): void {
       return
     }
 
-    if (data.type === 'ANGE_PANEL_LOGOUT') {
+    if (data.type === 'NESTBOARD_PANEL_LOGOUT') {
       safeSendRuntimeMessage({
         type: 'SESSION_LOGOUT',
         origin: window.location.origin,
@@ -342,7 +342,7 @@ function initBridge(): void {
       if (!msg || typeof msg !== 'object')
         return false
 
-      if (msg.type === 'ANGE_SW_PROBE') {
+      if (msg.type === 'NESTBOARD_SW_PROBE') {
         const auth = readLegacyLocalAuth()
         const app = readLocalAppSetting()
         const radius = readLocalPanelRadius()
@@ -369,18 +369,18 @@ function initBridge(): void {
         return false
       }
 
-      if (msg.type === 'ANGE_SW_PAIRED_ACK') {
+      if (msg.type === 'NESTBOARD_SW_PAIRED_ACK') {
         postToPage({
-          type: 'ANGE_EXT_CONNECTED',
+          type: 'NESTBOARD_EXT_CONNECTED',
           isNewConnection: Boolean(msg.isNewConnection),
           switched: Boolean(msg.switched),
         })
         return false
       }
 
-      if (msg.type === 'ANGE_SW_DATA_UPDATED') {
+      if (msg.type === 'NESTBOARD_SW_DATA_UPDATED') {
         postToPage({
-          type: 'ANGE_EXT_DATA_UPDATED',
+          type: 'NESTBOARD_EXT_DATA_UPDATED',
           action: msg.action,
           count: msg.count,
         })
@@ -395,8 +395,8 @@ function initBridge(): void {
     return
   }
 
-  postToPage({ type: 'ANGE_EXT_READY', version: getExtensionVersion() })
-  postToPage({ type: 'ANGE_EXT_PROBE' })
+  postToPage({ type: 'NESTBOARD_EXT_READY', version: getExtensionVersion() })
+  postToPage({ type: 'NESTBOARD_EXT_PROBE' })
 
   // 兼容尚未升级的老版 NestBoard
   const legacyAuth = readLegacyLocalAuth()

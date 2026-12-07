@@ -208,7 +208,7 @@ function detectExtension(autoConnectIfIdle = false) {
   pendingPingId = reqId
 
   postBridgeMessage({
-    type: 'ANGE_PANEL_STATUS_PING',
+    type: 'NESTBOARD_PANEL_STATUS_PING',
     requestId: reqId,
   })
 
@@ -243,7 +243,7 @@ function triggerAutoConnect(silent = false) {
   const radiusPx = Number.isFinite(rawPx) ? Math.max(0, Math.min(30, Math.round(rawPx))) : 16
 
   postBridgeMessage({
-    type: 'ANGE_PANEL_CONNECT_REQUEST',
+    type: 'NESTBOARD_PANEL_CONNECT_REQUEST',
     requestId: reqId,
     token,
     username: authStore.userInfo?.name || authStore.userInfo?.username || '',
@@ -271,7 +271,7 @@ function handleBridgeMessage(event: MessageEvent) {
   if (!msg || typeof msg !== 'object' || msg.channel !== BRIDGE_CHANNEL)
     return
 
-  if (msg.type === 'ANGE_EXT_STATUS_PONG') {
+  if (msg.type === 'NESTBOARD_EXT_STATUS_PONG') {
     const reqId = typeof msg.requestId === 'string' ? msg.requestId : ''
     if (pendingPingId && reqId && reqId !== pendingPingId)
       return
@@ -298,7 +298,7 @@ function handleBridgeMessage(event: MessageEvent) {
     return
   }
 
-  if (msg.type === 'ANGE_EXT_CONNECT_RESULT') {
+  if (msg.type === 'NESTBOARD_EXT_CONNECT_RESULT') {
     const reqId = typeof msg.requestId === 'string' ? msg.requestId : ''
     if (pendingConnectId && reqId && reqId !== pendingConnectId)
       return
@@ -326,7 +326,7 @@ function handleBridgeMessage(event: MessageEvent) {
     return
   }
 
-  if (msg.type === 'ANGE_EXT_READY' || msg.type === 'ANGE_EXT_CONNECTED') {
+  if (msg.type === 'NESTBOARD_EXT_READY' || msg.type === 'NESTBOARD_EXT_CONNECTED') {
     detectExtension(false)
   }
 }

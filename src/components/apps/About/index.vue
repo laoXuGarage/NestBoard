@@ -45,6 +45,13 @@ const GITHUB_URL = 'https://github.com/laoXuGarage'
       >基于 Sun-Panel 开源版二次开发</a>
       <span class="mx-2 opacity-40">·</span>
       <a
+        href="https://github.com/liandu2024/AnGe-Panel"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="sp-about-link"
+      >部分代码来自 AnGe-Panel（安格）</a>
+      <span class="mx-2 opacity-40">·</span>
+      <a
         href="https://igoutu.cn/icons"
         target="_blank"
         rel="noopener noreferrer"

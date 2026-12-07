@@ -71,7 +71,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', handleClickOutsi
         <span class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 512 512" fill="none">
             <defs>
-              <linearGradient id="ange-ext-teal" x1="256.35" y1="60" x2="463.55" y2="452" gradientUnits="userSpaceOnUse">
+              <linearGradient id="nb-ext-teal" x1="256.35" y1="60" x2="463.55" y2="452" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#14B8A6" />
                 <stop offset="48%" stop-color="#0F766E" />
                 <stop offset="100%" stop-color="#115E59" />
@@ -83,7 +83,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', handleClickOutsi
             />
             <path
               d="M286.59 71.76C290.09 64.62 297.37 60 305.35 60H316.27C329.71 60 341.89 67.84 347.21 80.16L466.07 412.52C473.63 431 460.19 452 440.17 452H217.15C198.59 452 183.55 436.96 183.55 418.4V396C183.55 377.44 198.59 362.4 217.15 362.4H344.27L261.39 156.88C258.59 150.02 258.87 142.18 261.95 135.46L286.59 71.76Z"
-              fill="url(#ange-ext-teal)"
+              fill="url(#nb-ext-teal)"
             />
           </svg>
         </span>

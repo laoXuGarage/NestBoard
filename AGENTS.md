@@ -7,7 +7,8 @@ NestBoard 是单仓库的 Go + Vue 应用。
 - 后端：Go 模块 `sun-panel`，Gin + Gorm，SQLite / MySQL，源码在仓库根目录（`main.go`、`api/`、`router/`、`initialize/`、`models/`、`lib/`、`global/`、`structs/`）。
 - 前端：Vue 3 + Vite + TypeScript + Pinia + Naive UI，源码在 `src/`。
 - 运行时后端从 `./web` 提供前端静态文件；仓库里提交的 `dist/` 供 Docker 构建与发布打包使用。
-- 运行时可变数据在 `conf/`、`database/`、`uploads/`、`runtime/`，Docker 里统一映射到 `/data`。
+- 运行时可变数据在 `conf/`、`database/`、`uploads/`、`runtime/`，由 `deploy/entrypoint.sh` 在容器内映射到 `/data`（这几个目录不进仓库）。
+- 部署相关都在 `deploy/`：入口脚本、systemd 服务、Linux 安装脚本。
 
 ## 约束
 
@@ -17,6 +18,7 @@ NestBoard 是单仓库的 Go + Vue 应用。
   - `seed/database/database.db`
   - `dist/**`
 - 前端构建：`npx vite build`，产物在 `dist/`。改完前端要重新构建，Docker 构建时会拷贝该目录。
+- 顶层目录保持精简，不要再拆出新的小目录；脚本一律放 `deploy/`，截图放 `screenshots/`。
 - 后端构建：`CGO_ENABLED=0 go build -o nestboard ./main.go`（纯 Go SQLite 驱动，无动态依赖）。
 
 ## 品牌约定

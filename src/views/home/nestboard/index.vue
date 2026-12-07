@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * NestBoard 首页移植层（NestBoard 版）
- * 结构、样式、网格算法均按 NestBoard v5.16.0（server/public/index.html）逐条照搬，
+ * 结构、样式、网格算法沿用上游首页（v5.16.0 时点的结构）逐条照搬，
  * 数据源换成 NestBoard 真实接口 /api/panel/itemIcon/getListWithGroups，
  * 网络能力（自动/手动切换、入口判定、出口 IP 探测与刷新）同样照搬 NestBoard 逻辑。
  */
@@ -172,7 +172,7 @@ const editGroupId = ref<number | undefined>()
 
 /* ---------- 版本胶囊（照搬 NestBoard：GitHub 仓库 + 页面版本 + 检查更新） ---------- */
 const NB_REPO = 'https://github.com/laoXuGarage/NestBoard'
-const NB_VER = 'v5.16.0'
+const NB_VER = 'v1.00'
 const verText = ref(NB_VER)
 const verChecking = ref(false)
 const toastText = ref('')

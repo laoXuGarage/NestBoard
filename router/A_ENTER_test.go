@@ -172,7 +172,7 @@ func TestEmbeddedWebFSServing(t *testing.T) {
 		"index.html":        &fstest.MapFile{Data: []byte(`<!DOCTYPE html><html><head><link rel="stylesheet" href="/custom/index.css"></head><body>OK<script defer src="/custom/index.js"></script></body></html>`)},
 		"assets/app.js":     &fstest.MapFile{Data: []byte(`console.log("ok")`)},
 		"sw.js":                    &fstest.MapFile{Data: []byte(`self.addEventListener("install",()=>{})`)},
-		"extension-bridge.js":      &fstest.MapFile{Data: []byte(`window.__ANGE_PANEL_EXT_BRIDGE__=true;`)},
+		"extension-bridge.js":      &fstest.MapFile{Data: []byte(`window.__NESTBOARD_EXT_BRIDGE__=true;`)},
 		"nestboard-extension.zip": &fstest.MapFile{Data: []byte("PK\x03\x04test-zip")},
 		"favicon.svg":              &fstest.MapFile{Data: []byte(`<svg xmlns="http://www.w3.org/2000/svg"></svg>`)},
 	}
@@ -237,7 +237,7 @@ func TestEmbeddedWebFSServing(t *testing.T) {
 	// 5. 内嵌 /extension-bridge.js 正常返回并带 no-cache（允许升级后即时更新）
 	w6 := httptest.NewRecorder()
 	r.ServeHTTP(w6, httptest.NewRequest(http.MethodGet, "/extension-bridge.js", nil))
-	if w6.Code != http.StatusOK || !strings.Contains(w6.Body.String(), "__ANGE_PANEL_EXT_BRIDGE__") {
+	if w6.Code != http.StatusOK || !strings.Contains(w6.Body.String(), "__NESTBOARD_EXT_BRIDGE__") {
 		t.Fatalf("expected 200 embedded /extension-bridge.js, got %d %q", w6.Code, w6.Body.String())
 	}
 	if !strings.Contains(w6.Header().Get("Cache-Control"), "no-cache") {

@@ -40,7 +40,7 @@ COPY --from=server_image /build/nestboard /app/nestboard
 COPY ./seed /app/seed
 
 # Entrypoint prepares /data and symlinks /app/{conf,database,uploads,runtime} -> /data/*
-COPY ./docker/entrypoint.sh /entrypoint.sh
+COPY ./deploy/entrypoint.sh /entrypoint.sh
 
 # 中国国内源（按需取消注释）
 # RUN sed -i "s@dl-cdn.alpinelinux.org@mirrors.aliyun.com@g" /etc/apk/repositories

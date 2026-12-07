@@ -6,8 +6,8 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-Environment="ANGE_DATA_DIR=/opt/nestboard"
-Environment="ANGE_LOG_FILE=false"
+Environment="NESTBOARD_DATA_DIR=/opt/nestboard"
+Environment="NESTBOARD_LOG_FILE=false"
 EnvironmentFile=-/etc/default/nestboard
 ExecStart=/usr/local/bin/nestboard
 Restart=on-failure

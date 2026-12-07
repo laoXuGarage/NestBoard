@@ -98,7 +98,7 @@ export async function syncPanelSettingsFromOpenTab(origin: string): Promise<void
         continue
       }
       try {
-        const resp = (await chrome.tabs.sendMessage(tab.id, { type: 'ANGE_SW_PROBE' })) as
+        const resp = (await chrome.tabs.sendMessage(tab.id, { type: 'NESTBOARD_SW_PROBE' })) as
           | {
             found?: boolean
             theme?: string
@@ -243,7 +243,7 @@ export async function probeOpenTabsForPanel(): Promise<PanelSession | null> {
     if (typeof tab.id !== 'number')
       continue
     try {
-      const resp = (await chrome.tabs.sendMessage(tab.id, { type: 'ANGE_SW_PROBE' })) as
+      const resp = (await chrome.tabs.sendMessage(tab.id, { type: 'NESTBOARD_SW_PROBE' })) as
         | {
           found?: boolean
           origin?: string
@@ -268,7 +268,7 @@ export async function probeOpenTabsForPanel(): Promise<PanelSession | null> {
         if (paired.connected && paired.session) {
           try {
             await chrome.tabs.sendMessage(tab.id, {
-              type: 'ANGE_SW_PAIRED_ACK',
+              type: 'NESTBOARD_SW_PAIRED_ACK',
               isNewConnection: paired.isNewConnection,
               switched: paired.switched,
             })
@@ -307,7 +307,7 @@ export async function listOpenPanelTabs(): Promise<DetectedPanelTab[]> {
     if (typeof tab.id !== 'number' || !isSupportedPageUrl(tab.url))
       continue
     try {
-      const resp = (await chrome.tabs.sendMessage(tab.id, { type: 'ANGE_SW_PROBE' })) as
+      const resp = (await chrome.tabs.sendMessage(tab.id, { type: 'NESTBOARD_SW_PROBE' })) as
         | {
           found?: boolean
           origin?: string
@@ -407,7 +407,7 @@ export async function notifyPanelTabsDataUpdated(
       try {
         if (new URL(tab.url).origin === normalized) {
           await chrome.tabs.sendMessage(tab.id, {
-            type: 'ANGE_SW_DATA_UPDATED',
+            type: 'NESTBOARD_SW_DATA_UPDATED',
             ...detail,
           })
         }

@@ -21,7 +21,7 @@ self.addEventListener('activate', (event) => {
     await Promise.all(clients.map((client) => {
       if ('navigate' in client)
         return client.navigate(client.url)
-      client.postMessage({ type: 'ANGE_CACHE_RESET', version: CACHE_RESET_VERSION })
+      client.postMessage({ type: 'NESTBOARD_CACHE_RESET', version: CACHE_RESET_VERSION })
       return Promise.resolve()
     }))
   })())

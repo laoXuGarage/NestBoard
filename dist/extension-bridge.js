@@ -1,8 +1,8 @@
 (function () {
-  if (typeof window === 'undefined' || window.__ANGE_PANEL_EXT_BRIDGE__) {
+  if (typeof window === 'undefined' || window.__NESTBOARD_EXT_BRIDGE__) {
     return
   }
-  window.__ANGE_PANEL_EXT_BRIDGE__ = true
+  window.__NESTBOARD_EXT_BRIDGE__ = true
 
   var CHANNEL = 'nestboard-extension-bridge'
   var VERSION = 1
@@ -138,13 +138,13 @@
 
   function showToast(message, actionText, onAction) {
     try {
-      var old = document.getElementById('ange-ext-bridge-toast')
+      var old = document.getElementById('nestboard-ext-bridge-toast')
       if (old && old.parentNode) {
         old.parentNode.removeChild(old)
       }
       var isDark = detectDark()
       var el = document.createElement('div')
-      el.id = 'ange-ext-bridge-toast'
+      el.id = 'nestboard-ext-bridge-toast'
       el.setAttribute('role', 'status')
       el.style.cssText = [
         'position:fixed',
@@ -254,7 +254,7 @@
     }
     lastSettingsSig = sig
     postToExtension({
-      type: 'ANGE_PANEL_SETTINGS',
+      type: 'NESTBOARD_PANEL_SETTINGS',
       theme: app.theme,
       language: app.language,
       globalRadiusEnabled: radius.globalRadiusEnabled,
@@ -271,7 +271,7 @@
         lastToken = session.token
         lastSettingsSig = buildSettingsSig(app, radius)
         postToExtension({
-          type: 'ANGE_PANEL_SESSION',
+          type: 'NESTBOARD_PANEL_SESSION',
           token: session.token,
           username: session.username,
           language: app.language,
@@ -284,7 +284,7 @@
     }
     if (lastToken !== null) {
       lastToken = null
-      postToExtension({ type: 'ANGE_PANEL_LOGOUT' })
+      postToExtension({ type: 'NESTBOARD_PANEL_LOGOUT' })
     }
   }
 
@@ -344,12 +344,12 @@
     if (!msg || typeof msg !== 'object' || msg.channel !== CHANNEL) {
       return
     }
-    if (msg.type === 'ANGE_EXT_PROBE') {
+    if (msg.type === 'NESTBOARD_EXT_PROBE') {
       syncSession(true)
       syncSettings(true)
       return
     }
-    if (msg.type === 'ANGE_EXT_CONNECTED') {
+    if (msg.type === 'NESTBOARD_EXT_CONNECTED') {
       var pairKey = window.location.origin + '|' + (lastToken || '')
       if ((msg.isNewConnection || msg.switched) && toastedPairKey !== pairKey) {
         toastedPairKey = pairKey
@@ -361,7 +361,7 @@
       }
       return
     }
-    if (msg.type === 'ANGE_EXT_DATA_UPDATED') {
+    if (msg.type === 'NESTBOARD_EXT_DATA_UPDATED') {
       try {
         window.dispatchEvent(new CustomEvent('nestboard:extension-sync', { detail: msg }))
       }

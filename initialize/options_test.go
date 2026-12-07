@@ -46,14 +46,14 @@ func TestParseRuntimeFlags(t *testing.T) {
 	opts, err := ParseRuntimeFlags(fs, []string{
 		"-port", "8888",
 		"-host", "192.168.1.1",
-		"-data-dir", "/tmp/ange-data",
-		"-web-dir", "/tmp/ange-web",
+		"-data-dir", "/tmp/nestboard-data",
+		"-web-dir", "/tmp/nestboard-web",
 		"-log-file=false",
 	})
 	if err != nil {
 		t.Fatalf("ParseRuntimeFlags failed: %v", err)
 	}
-	if opts.Port != "8888" || opts.Host != "192.168.1.1" || opts.DataDir != "/tmp/ange-data" || opts.WebDir != "/tmp/ange-web" {
+	if opts.Port != "8888" || opts.Host != "192.168.1.1" || opts.DataDir != "/tmp/nestboard-data" || opts.WebDir != "/tmp/nestboard-web" {
 		t.Fatalf("unexpected parsed options: %+v", opts)
 	}
 	if !opts.LogFileSet || opts.LogFile != false {
@@ -111,7 +111,7 @@ func TestApplyRuntimeOptionsDataDirSwitch(t *testing.T) {
 	})
 
 	targetDataDir := filepath.Join(t.TempDir(), "custom-data")
-	t.Setenv("ANGE_LOG_FILE", "false")
+	t.Setenv("NESTBOARD_LOG_FILE", "false")
 
 	if err := ApplyRuntimeOptions(RuntimeOptions{
 		DataDir: targetDataDir,
@@ -131,7 +131,7 @@ func TestApplyRuntimeOptionsDataDirSwitch(t *testing.T) {
 		t.Fatalf("expected cwd switched to %q, got %q", realTarget, realCur)
 	}
 	if global.LogToFile {
-		t.Fatalf("expected ANGE_LOG_FILE=false to disable file logging")
+		t.Fatalf("expected NESTBOARD_LOG_FILE=false to disable file logging")
 	}
 	if global.ListenPort != "13005" || global.ListenHost != "127.0.0.1" {
 		t.Fatalf("unexpected listen overrides: host=%q port=%q", global.ListenHost, global.ListenPort)

@@ -2,6 +2,13 @@
 
 本仓库是自建自用的分支，版本号从 v1.00 起算，不跟随上游发布号。
 
+## 未发布
+
+- 顶层目录合并：`scripts/`、`packaging/`、`docker/` 与根目录 `install.sh` 全部并进 `deploy/`，删掉空的 `runtime/`、`uploads/`、`.husky/`、`.vscode/`
+- 去掉重复的 `pnpm-lock.yaml`（统一用 npm）、`sun-panel.code-workspace`、`.commitlintrc.json`
+- 环境变量前缀 `ANGE_*` 统一改为 `NESTBOARD_*`
+- 顶栏版本胶囊改为 v1.00，与关于页一致
+
 ## v1.00
 
 首个自用版本，在 Sun-Panel 基础上做了这些改动：
