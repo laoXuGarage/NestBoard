@@ -72,22 +72,33 @@ Dockerfile 里已经包含前端产物拷贝，`docker build .` 一步到位。
 ## 目录结构
 
 ```
-main.go        程序入口
-api/           业务接口（登录、图标、分组、上传、设置）
-router/        路由与静态资源挂载
-initialize/    初始化：配置、数据库、缓存、语言
-models/        数据模型
-lib/           通用库（缓存、加密、图标抓取等）
-src/           前端源码（Vue 3 + Vite + TS）
-dist/          前端构建产物，Docker 构建时打包进去
-public/        静态资源与浏览器扩展桥接脚本
-seed/          首次启动用的空数据库模板
-deploy/        容器入口脚本、systemd 服务、安装脚本
-conf/          配置文件（首次启动会复制到 /data/conf）
+server/        后端：Go 程序入口、接口、路由、模型、初始化
+  main.go        程序入口
+  api/           业务接口（登录、图标、分组、上传、设置）
+  router/        路由与静态资源
+  initialize/    初始化：配置、数据库、缓存、语言
+  models/        数据模型
+  lib/           通用库（缓存、加密、图标抓取）
+  assets/        内嵌资源（版本号、示例配置、语言文件）
+  conf/          默认配置
+  lang/          语言文件
+  seed/          首次启动的空库模板
+  dist/          前端构建产物，后端从这里对外提供页面
+
+web/           前端：Vue 3 + Vite + TS
+  src/           页面与组件源码
+  public/        静态资源、浏览器扩展桥接脚本
+  browser-extension/  Chrome / Edge 扩展源码
+  index.html     入口页面
+  vite.config.ts 构建配置（产物输出到 server/dist）
+
+deploy/        入口脚本、systemd 服务、Linux 安装脚本
 screenshots/   README 里的界面截图
+Dockerfile     两阶段构建：先编后端，再把 dist 作为静态站点打包
+docker-compose.yml
 ```
 
-运行时数据（数据库、上传、配置、运行时临时文件）在容器内都指向 `/data`，挂出来就不会丢。
+运行时数据（数据库、上传、配置、临时文件）在容器内都指向 `/data`，挂出来就不会丢。
 
 ## 致谢
 

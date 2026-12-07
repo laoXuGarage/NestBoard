@@ -3,22 +3,19 @@ FROM golang:1.23-alpine AS server_image
 
 WORKDIR /build
 
-# 仅复制 Go 后端及 main.go //go:embed 所需的静态资源目录
-COPY ./go.mod ./go.sum ./main.go ./
-COPY ./api ./api
-COPY ./assets ./assets
-COPY ./conf ./conf
-COPY ./dist ./dist
-COPY ./global ./global
-COPY ./initialize ./initialize
-COPY ./lang ./lang
-COPY ./lib ./lib
-COPY ./models ./models
-COPY ./router ./router
-COPY ./structs ./structs
-
-# 中国国内源（按需取消注释）
-# RUN go env -w GOPROXY=https://goproxy.cn,direct
+# 只复制后端与 main.go //go:embed 需要的资源目录（dist / conf / lang / assets）
+COPY ./server/go.mod ./server/go.sum ./server/main.go ./
+COPY ./server/api ./api
+COPY ./server/assets ./assets
+COPY ./server/conf ./conf
+COPY ./server/dist ./dist
+COPY ./server/global ./global
+COPY ./server/initialize ./initialize
+COPY ./server/lang ./lang
+COPY ./server/lib ./lib
+COPY ./server/models ./models
+COPY ./server/router ./router
+COPY ./server/structs ./structs
 
 RUN go env -w GO111MODULE=on \
     && CGO_ENABLED=0 go build -trimpath -o nestboard \
@@ -31,19 +28,16 @@ FROM alpine:3.21
 
 WORKDIR /app
 
-# Publish the current live web bundle from dist/ so Docker matches localhost:3005.
-COPY ./dist /app/web
+# 前端构建产物（server/dist）作为静态站点发布
+COPY ./server/dist /app/web
 
 COPY --from=server_image /build/nestboard /app/nestboard
 
-# Seed template (db + uploads + conf) shipped with image
-COPY ./seed /app/seed
+# 首次启动用的种子数据（空库模板）
+COPY ./server/seed /app/seed
 
-# Entrypoint prepares /data and symlinks /app/{conf,database,uploads,runtime} -> /data/*
+# 入口脚本负责把 /app/{conf,database,uploads,runtime} 链到 /data
 COPY ./deploy/entrypoint.sh /entrypoint.sh
-
-# 中国国内源（按需取消注释）
-# RUN sed -i "s@dl-cdn.alpinelinux.org@mirrors.aliyun.com@g" /etc/apk/repositories
 
 EXPOSE 3005
 

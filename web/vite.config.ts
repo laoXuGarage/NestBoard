@@ -55,6 +55,8 @@ export default defineConfig((env) => {
       },
     },
     build: {
+      outDir: '../server/dist',
+      emptyOutDir: true,
       reportCompressedSize: false,
       sourcemap: false,
       chunkSizeWarningLimit: 1200,

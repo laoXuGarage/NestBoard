@@ -4,6 +4,9 @@
 
 ## 未发布
 
+- 目录重构成 `server/`（Go 后端 + dist + seed）、`web/`（Vue 源码 + 浏览器扩展）、`deploy/`、`screenshots/` 四块，根目录从 43 项降到 15 项
+- 前端构建产物改为输出到 `server/dist`，Dockerfile 跟着改路径
+- 删除从未被引用的 `config/`（vite proxy 死代码）
 - 顶层目录合并：`scripts/`、`packaging/`、`docker/` 与根目录 `install.sh` 全部并进 `deploy/`，删掉空的 `runtime/`、`uploads/`、`.husky/`、`.vscode/`
 - 去掉重复的 `pnpm-lock.yaml`（统一用 npm）、`sun-panel.code-workspace`、`.commitlintrc.json`
 - 环境变量前缀 `ANGE_*` 统一改为 `NESTBOARD_*`
