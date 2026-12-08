@@ -536,7 +536,7 @@
     "pickUploadedIcons": "Choose uploaded icons",
     "removeLink": "Remove link",
     "scaleDown": "Decrease by 1px",
-    "scaleHint": "Default -5px; supports ±20px centered scaling without shifting layout",
+    "scaleHint": "Default 0px; supports ±20px centered scaling without shifting layout",
     "scaleLabel": "Pixel Scale",
     "scaleUp": "Increase by 1px",
     "selectUpload": "Local upload",

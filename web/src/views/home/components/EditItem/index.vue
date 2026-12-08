@@ -7,7 +7,6 @@ import { RoundCardModal, SvgIcon } from '@/components/common'
 import { deletes, edit, getSiteFavicon } from '@/api/panel/itemIcon'
 import { getList as getGroupList } from '@/api/panel/itemIconGroup'
 import { capitalizeFirst, extractDomainParts, isSafeNavigationUrl, normalizeNavigationUrl } from '@/utils/cmn'
-import { ICON_SCALE_DEFAULT } from '@/utils/iconScale'
 import { isApiErrorNotified } from '@/utils/request/apiMessage'
 import { t } from '@/locales'
 
@@ -59,7 +58,7 @@ function createDefaultModel(): Panel.Info {
       src: '',
       text: '',
       backgroundColor: '#00000000',
-      scale: ICON_SCALE_DEFAULT,
+      scale: 0,
     },
     title: '',
     url: '',

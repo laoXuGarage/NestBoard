@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ICON_SCALE_DEFAULT, ICON_SCALE_LIMIT, clampIconScale, formatIconScale } from '@/utils/iconScale'
+import { ICON_SCALE_LIMIT, clampIconScale, formatIconScale } from '@/utils/iconScale'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
 }>(), {
-  modelValue: ICON_SCALE_DEFAULT,
+  modelValue: 0,
 })
 
 const emit = defineEmits<{
@@ -55,8 +55,8 @@ function setScale(next: number) {
     <button
       type="button"
       class="sp-scale-btn sp-scale-reset"
-      :disabled="value === ICON_SCALE_DEFAULT"
-      @click="setScale(ICON_SCALE_DEFAULT)"
+      :disabled="value === 0"
+      @click="setScale(0)"
     >
       {{ $t('common.reset') }}
     </button>

@@ -4,18 +4,19 @@
 // 外框尺寸始终固定并 overflow-hidden 居中裁剪，绝不挤动相邻文字或破坏网格对齐。
 export const ICON_SCALE_LIMIT = 20
 export const ICON_SCALE_REFERENCE = 40
-// 默认基准整体下移 5px：图标没有自定义像素微调（未存值）时按 -5px 渲染，
-// 「重置」也回到 -5px，因此重置后的图标比原先 0px 基准小 5px。
-export const ICON_SCALE_DEFAULT = -5
+
+// 全局基准下移：设置里「像素微调」仍显示 0px、重置也回到 0px，
+// 但实际渲染时所有图标统一再小 5px（0px 的实际效果等于旧的 -5px）。
+export const ICON_SCALE_BASE_OFFSET = -5
 
 export function clampIconScale(scale?: number | null): number {
   if (typeof scale !== 'number' || !Number.isFinite(scale))
-    return ICON_SCALE_DEFAULT
+    return 0
   return Math.max(-ICON_SCALE_LIMIT, Math.min(ICON_SCALE_LIMIT, Math.round(scale)))
 }
 
 export function iconScaleFactor(scale?: number | null, reference = ICON_SCALE_REFERENCE): number {
-  const delta = clampIconScale(scale)
+  const delta = clampIconScale(scale) + ICON_SCALE_BASE_OFFSET
   if (!delta || reference <= 0)
     return 1
   return Math.max(0.4, (reference + delta) / reference)
