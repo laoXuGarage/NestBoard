@@ -464,7 +464,8 @@ function readDirectCache(): DirectState | null {
 
 async function probeDirect() {
   directInfo.value = { ...directInfo.value, status: 'pending' }
-  const base = `${location.protocol}//${location.hostname}:11010`
+  // 与面板同源请求，局域网 11010 / 反代 11000 / 隧道都自动适配，不再拼死端口
+  const base = ''
   try {
     const r = await fetch(`${base}/api/ip`, { cache: 'no-store' })
     if (!r.ok)
@@ -473,8 +474,8 @@ async function probeDirect() {
     if (!d || !d.ip)
       throw new Error('empty')
     const city = String(d.city || d.region || '').replace(/市$/, '')
-    const isp = ispFromLocation(String(d.location || ''))
-    const area = [city, isp].filter(Boolean).join(' · ') || geoCN(d.country_code, d.country) || '国内'
+    const isp = d.isp ? ispCN(String(d.isp)) : ispFromLocation(String(d.location || ''))
+    const area = [city ? cityCN(city) : '', isp].filter(Boolean).join(' · ') || geoCN(d.country_code, d.country) || '国内'
     const st: DirectState = { status: 'ok', ip: d.ip, area, isp, detail: '国内直连', at: nowClock() }
     directInfo.value = st
     try {
