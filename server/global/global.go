@@ -18,6 +18,9 @@ var (
 	ISDOCKER    = ""      // 是否为docker模式运行
 	RUNCODE     = "debug" // 运行模式：debug | release
 	BUILDCOMMIT = ""      // 可选构建 commit 信息
+	// NESTBOARD_VERSION 本项目（NestBoard）自己的版本号，从 v1.00 起算，不跟随上游发布号。
+	// 前端顶栏版本胶囊与「关于」页都从这里取值，改版本只需改这一处。
+	NESTBOARD_VERSION = "1.04"
 	// DB_MYSQL  = "mysql"
 	// DB_SQLITE = "sqlite"
 	DB_DRIVER = database.SQLITE

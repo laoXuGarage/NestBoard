@@ -1,9 +1,17 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import markUrl from '@/assets/brand/nestboard-mark.svg'
+import { APP_VERSION_FALLBACK, fetchAppVersion } from '@/config/version'
 
-// 版本号固定展示，不跟随上游发布号
-const VERSION = 'v1.00'
+// 版本号跟随后端 global.NESTBOARD_VERSION，不跟随上游发布号
+const VERSION = ref(APP_VERSION_FALLBACK)
 const GITHUB_URL = 'https://github.com/laoXuGarage'
+
+onMounted(async () => {
+  const v = await fetchAppVersion()
+  if (v)
+    VERSION.value = v
+})
 </script>
 
 <template>

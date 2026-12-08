@@ -11,6 +11,7 @@ import { Icon } from '@iconify/vue'
 import { useOsTheme } from 'naive-ui'
 import { edit as editItemApi, getListWithGroups, saveSortBatch } from '@/api/panel/itemIcon'
 import AppStarter from '@/views/home/components/AppStarter/index.vue'
+import { APP_VERSION_FALLBACK, fetchAppVersion } from '@/config/version'
 import EditItem from '@/views/home/components/EditItem/index.vue'
 import { iconScaleFactor } from '@/utils/iconScale'
 import { resolveBackgroundImageSrc } from '@/store/modules/panel/helper'
@@ -59,6 +60,8 @@ const cleanCanvas = computed(() => panelCfg.value.cleanCanvasMode === true)
 const showBrand = computed(() => panelCfg.value.topHeaderShow !== false)
 const showClock = computed(() => panelCfg.value.topClockShow !== false)
 const showSearch = computed(() => panelCfg.value.searchBoxShow !== false)
+/** 设置页的「允许搜索栏搜索项目」开关：关掉后搜索栏只做网搜，不再过滤本站图标 */
+const searchItemEnabled = computed(() => panelCfg.value.searchBoxSearchIcon !== false)
 const brandText = computed(() => (panelCfg.value.logoText || 'NestBoard').trim() || 'NestBoard')
 
 const wallImage = computed(() => resolveBackgroundImageSrc(panelCfg.value.backgroundImageSrc))
@@ -178,7 +181,7 @@ const editGroupId = ref<number | undefined>()
 
 /* ---------- 版本胶囊（照搬 NestBoard：GitHub 仓库 + 页面版本 + 检查更新） ---------- */
 const NB_REPO = 'https://github.com/laoXuGarage/NestBoard'
-const NB_VER = 'v1.00'
+const NB_VER = APP_VERSION_FALLBACK
 const verText = ref(NB_VER)
 const verChecking = ref(false)
 const toastText = ref('')
@@ -210,18 +213,7 @@ function cmpVer(a: string, b: string) {
 
 /** 读取家里 NestBoard 服务器上的首页文件，解析其中的 const VERSION = "..." */
 async function fetchLatestVer() {
-  try {
-    const base = `${location.protocol}//${location.hostname}:11010`
-    const r = await fetch(`${base}/index.html?_=${Date.now()}`, { cache: 'no-store' })
-    if (!r.ok)
-      return ''
-    const txt = await r.text()
-    const m = txt.match(/const VERSION\s*=\s*["']([^"']+)["']/)
-    return m ? m[1] : ''
-  }
-  catch {
-    return ''
-  }
+  return fetchAppVersion()
 }
 
 async function checkUpdate() {
@@ -721,7 +713,8 @@ function toViewItem(it: Panel.ItemInfo): ViewItem {
 const groups = ref<Group[]>([])
 
 const viewGroups = computed<ViewGroup[]>(() => {
-  const kw = keyword.value.trim().toLowerCase()
+  // 开关关闭时不参与过滤，输入只当网搜关键字用
+  const kw = searchItemEnabled.value ? keyword.value.trim().toLowerCase() : ''
   return groups.value
     .map((g): ViewGroup => {
       const items = (g.items || []).map(toViewItem)
@@ -1038,6 +1031,7 @@ onMounted(async () => {
   loadGroups()
   probeExit()
   probeDirect()
+  fetchAppVersion().then((v) => { if (v) verText.value = v })
   // 跨会话先把云端配置（含内网检测地址）拉下来，再做内网判定
   await panelState.updatePanelConfigByCloud().catch(() => false)
   probeLan()
@@ -1187,7 +1181,7 @@ onUnmounted(() => {
         <div v-if="showSearch" class="search">
           <input
             v-model="keyword"
-            placeholder="搜索本站图标 / 按回车网搜"
+            :placeholder="searchItemEnabled ? '搜索本站图标 / 按回车网搜' : '按回车网搜（本站图标搜索已关闭）'"
             autocomplete="off"
             @keydown.enter.prevent="searchWeb(lastEngine)"
           >
@@ -1211,7 +1205,7 @@ onUnmounted(() => {
       </section>
       <section v-else-if="loadError" class="sync-state off">● 站点数据读取失败</section>
       <section v-else-if="viewGroups.length === 0" class="sync-state">
-        {{ keyword.trim() ? '● 没有匹配的站点' : '● NestBoard 里还没有网站图标' }}
+        {{ (searchItemEnabled && keyword.trim()) ? '● 没有匹配的站点' : '● NestBoard 里还没有网站图标' }}
       </section>
 
       <section ref="groupsWrap" id="groups">
