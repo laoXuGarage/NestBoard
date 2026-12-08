@@ -536,7 +536,7 @@
     "pickUploadedIcons": "选择已上传图标",
     "removeLink": "移除此链接",
     "scaleDown": "缩小 1px",
-    "scaleHint": "默认 0px，支持 ±20px 居中缩放，固定外框不挤动排版",
+    "scaleHint": "默认 -5px，支持 ±20px 居中缩放，固定外框不挤动排版",
     "scaleLabel": "像素微调",
     "scaleUp": "加大 1px",
     "selectUpload": "本地上传",

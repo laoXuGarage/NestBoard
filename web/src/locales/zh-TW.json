@@ -531,7 +531,7 @@
     "pickUploadedIcons": "選擇已上傳圖示",
     "removeLink": "移除此連結",
     "scaleDown": "縮小 1px",
-    "scaleHint": "預設 0px，支援 ±20px 置中縮放，固定外框不影響排版",
+    "scaleHint": "預設 -5px，支援 ±20px 置中縮放，固定外框不影響排版",
     "scaleLabel": "像素微調",
     "scaleUp": "放大 1px",
     "selectUpload": "本機上傳",
